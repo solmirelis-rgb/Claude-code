@@ -11,6 +11,7 @@ La lista es un JSON de posts. Campos, los mismos del tablero más los del archiv
   y, tam   altura (0-1920) y tamaño (100 = el del Post 4)
   base, giro  colores #rrggbb de la letra y de la última línea
   caption
+Cada post queda además en «Terminados/Para el celular/<n>.mp4», en un formato liviano que abre el iPhone.
 Sin sonido: la música se pone en Instagram. Revisión en .trabajo.nosync/post/ver/hoja.jpg"""
 import json
 import subprocess
@@ -30,6 +31,8 @@ B = P.parents[1]
 FF = str(B / ".herramientas/bin/ffmpeg")
 M, SAL, VER = B / "fotos y videos", B / "Terminados/Posts", P / "ver"
 VER.mkdir(exist_ok=True)
+CEL = B / "Terminados/Para el celular"
+CEL.mkdir(exist_ok=True)
 ANCHO = 840       # de 1080: no toca los bordes ni los botones de Instagram
 ARRIBA, ABAJO = 220, 1500
 COLOR = "scale=out_color_matrix=bt709:out_range=tv"
@@ -131,13 +134,20 @@ for p in posts:
     sal = SAL / p["n"]
     sal.mkdir(parents=True, exist_ok=True)
     tmp.replace(sal / "video.mp4")
+    # copia para el iPhone: H.264 nivel 4.1, liviana y con nombre propio
+    cel, tmp_cel = CEL / f"{p['n']}.mp4", P / "tmp_cel.mp4"
+    ff("-i", sal / "video.mp4", "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "12M", "-bufsize", "24M",
+       "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+       "-color_trc", "bt709", "-tag:v", "avc1", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmp_cel)
+    ff("-xerror", "-i", tmp_cel, "-f", "null", "-")
+    tmp_cel.replace(cel)
     (sal / "caption.txt").write_text(p["caption"].strip() + "\n", encoding="utf-8")
     fila = Image.new("RGB", (270 * 3, 480))
     for i, t in enumerate((.1, d / 2, d - .15)):
         ff("-ss", t, "-i", sal / "video.mp4", "-frames:v", "1", "-vf", "scale=270:480", P / "tmp_ver.png")
         fila.paste(Image.open(P / "tmp_ver.png").convert("RGB"), (270 * i, 0))
     tiras.append(fila)
-    print("ok", p["n"], "| tamaño", round(e * 100), "| ancho", an, "| y", y2, flush=True)
+    print("ok", p["n"], "| tamaño", round(e * 100), "| ancho", an, "| y", y2, "| celular", round(cel.stat().st_size / 1e6, 1), "MB", flush=True)
 if tiras:
     h = Image.new("RGB", (270 * 6, 480 * ((len(tiras) + 1) // 2)))
     for i, t in enumerate(tiras):

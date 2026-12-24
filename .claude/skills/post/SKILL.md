@@ -67,6 +67,10 @@ El motor es `post.py`; en la iMac está en `.trabajo.nosync/post/post.py` (si fa
 
 ## 5. Entregar
 - `Terminados/Posts/Post N - Tema/` con `video.mp4` y `caption.txt`. Seguir la numeración; no borrar ni renombrar los anteriores.
+- **Siempre una copia que se abra en el celular.** Ella sube a Instagram desde su iPhone, así que un post no está entregado si solo se ve en la Mac. `post.py` la deja sola en `Terminados/Para el celular/Post N - Tema.mp4` (MP4 H.264, liviana, con nombre propio). Ahí también están sus reels: no tocarlos.
+- Esa carpeta está en su iCloud Drive: en el iPhone, Archivos → iCloud Drive → Documentos → Claude editor → Terminados → Para el celular. Desde aquí no se puede ver si iCloud terminó de subirla: no asegurarlo, pedirle que abra uno y confirme.
+- Pegar los captions en el chat, cada uno en su bloque, para que los copie desde el cel.
+- No mandarla a pasar los videos por AirDrop: ya dijo que no.
 - Marcar cada borrador como `listo`, con su `titulo`.
 - Decirle qué quedó hecho, en qué orden subirlos (uno por día) y qué se le corrigió.
 - No publicar en Instagram ni programar nada sin que lo pida.
@@ -76,5 +80,6 @@ El motor es `post.py`; en la iMac está en `.trabajo.nosync/post/post.py` (si fa
 - El mismo color de letra en todos los posts.
 - Texto que toca los bordes.
 - Hacer el video antes de que apruebe el borrador.
+- Videos que solo puede ver en la Mac.
 
 Si pide un cambio de estilo que sirva para siempre, anotarlo aquí.
