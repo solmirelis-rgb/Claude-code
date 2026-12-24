@@ -4,14 +4,14 @@ Uso, desde «Claude editor»:
   .herramientas/venv/bin/python -I .trabajo.nosync/post/post.py <lista.json> [texto del nombre]
 
 La lista es un JSON de posts. Campos, los mismos del tablero más los del archivo:
-  n        carpeta de salida en Terminados/Posts («Post 15 - Tema»)
+  n        nombre del post («Post 15 - Tema»)
   archivo  nombre dentro de «fotos y videos/»
   s, d, v  solo clips: segundo de inicio, duración final y velocidad (0.5 = cámara lenta, si el clip es de 60 fps)
   intro    línea chica; frase: líneas separadas por \\n; la última es la del giro
   y, tam   altura (0-1920) y tamaño (100 = el del Post 4)
   base, giro  colores #rrggbb de la letra y de la última línea
   caption
-Cada post queda además en «Terminados/Para el celular/<n>.mp4», en un formato liviano que abre el iPhone.
+Un solo video por post, en «Terminados/Para el celular/<n>.mp4», que abre el iPhone. El caption va en «Terminados/Posts/<n>/».
 Sin sonido: la música se pone en Instagram. Revisión en .trabajo.nosync/post/ver/hoja.jpg"""
 import json
 import subprocess
@@ -128,23 +128,19 @@ for p in posts:
         entra = f",fade=in:st={.7 * k:.2f}:d=0.35:alpha=1" if k else ""
         g += f";[{k + 1}]{COLOR},format=yuva444p{entra}[t{k}];[b{k}][t{k}]overlay=format=yuv444[b{k + 1}]"
     ff(*ent, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-filter_complex", g + f";[b{len(pngs)}]format=yuv420p[v]",
-       "-map", "[v]", "-map", f"{len(pngs) + 1}:a", "-t", d, "-r", "30", "-c:v", "libx264", "-preset", "slow", "-crf", "14",
+       "-map", "[v]", "-map", f"{len(pngs) + 1}:a", "-t", d, "-r", "30", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+       "-maxrate", "12M", "-bufsize", "24M", "-profile:v", "high", "-level", "4.1", "-tag:v", "avc1",
        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-       "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", tmp)
+       "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmp)
     sal = SAL / p["n"]
     sal.mkdir(parents=True, exist_ok=True)
-    tmp.replace(sal / "video.mp4")
-    # copia para el iPhone: H.264 nivel 4.1, liviana y con nombre propio
-    cel, tmp_cel = CEL / f"{p['n']}.mp4", P / "tmp_cel.mp4"
-    ff("-i", sal / "video.mp4", "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "12M", "-bufsize", "24M",
-       "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
-       "-color_trc", "bt709", "-tag:v", "avc1", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmp_cel)
-    ff("-xerror", "-i", tmp_cel, "-f", "null", "-")
-    tmp_cel.replace(cel)
+    cel = CEL / f"{p['n']}.mp4"
+    ff("-xerror", "-i", tmp, "-f", "null", "-")
+    tmp.replace(cel)
     (sal / "caption.txt").write_text(p["caption"].strip() + "\n", encoding="utf-8")
     fila = Image.new("RGB", (270 * 3, 480))
     for i, t in enumerate((.1, d / 2, d - .15)):
-        ff("-ss", t, "-i", sal / "video.mp4", "-frames:v", "1", "-vf", "scale=270:480", P / "tmp_ver.png")
+        ff("-ss", t, "-i", cel, "-frames:v", "1", "-vf", "scale=270:480", P / "tmp_ver.png")
         fila.paste(Image.open(P / "tmp_ver.png").convert("RGB"), (270 * i, 0))
     tiras.append(fila)
     print("ok", p["n"], "| tamaño", round(e * 100), "| ancho", an, "| y", y2, "| celular", round(cel.stat().st_size / 1e6, 1), "MB", flush=True)
