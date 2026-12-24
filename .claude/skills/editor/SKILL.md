@@ -7,6 +7,20 @@ description: Edita de principio a fin los reels hablados de Solange (@solange_mi
 
 Hablar en español. Solange graba y escribe `/editor`; todo lo demás ya está decidido aquí. No volver a preguntarle estilo, carpetas ni herramientas. Si escribe algo después de `/editor` (tema, palabra clave, un cambio), eso manda sobre este archivo.
 
+## 0. Reel modelo (a Solange le encantó: repetir esta receta)
+«Me da miedo dejar lo seguro», 23-dic-2026, 53,5 s. Configuración en `.trabajo.nosync/cfg/r6.json`; copia intacta del motor en `.trabajo.nosync/motor_aprobado_2026-12-23/`, por si algo se rompe. Usarlo como punto de partida de todo reel nuevo:
+1. **0–3 s, gancho:** su frase exacta en 2 líneas grandes + línea dorada con la promesa («haz esto antes de decidir»), sin subtítulos encima. Empieza en color.
+2. **Frase vaga tachada** en el momento en que la dice.
+3. **Animación a pantalla completa** con lo que enumera: cada punto entra justo cuando lo nombra, con su sonido y sin subtítulos duplicados.
+4. **Tramo corto en blanco y negro** (4–5 s) con voz de radio para el problema; el color vuelve con destello en «Yo soy médica».
+5. **Pantallazos vino** de 2–4 palabras en las frases fuertes, repartidos por todo el reel.
+6. **Una sola toma de su vida**, donde ilustra la frase. Sin relleno.
+7. **Animación para guardar** en la parte útil (la libreta con las 3 preguntas escribiéndose).
+8. **Metáfora visual** de la idea central (MIEDO gigante que se encoge; la etiqueta con su nombre).
+9. **Cierre:** cartel con caja dorada que repite la acción que ella pide.
+
+Cambiar siempre las animaciones y metáforas según el guion: se repite la estructura, no los dibujos.
+
 ## 1. Encontrar el video
 - Todo vive en su iMac: `~/Documents/Claude editor` (computadora «iMac-de-Solange», carpeta «Claude editor»). Desde una sesión en la nube, pedir esa carpeta con `list_computer_folders` y `request_computer_folder`; si la iMac está apagada, decírselo.
 - El bruto es el video más nuevo de `Brutos/`. Si hay varios sin editar, editarlos todos.
@@ -63,7 +77,8 @@ Corregir y volver a renderizar lo que falle. No entregar con fallas conocidas.
 
 ## 8. Entregar
 - `Terminados/Reel - <título>.mp4` (máxima calidad) y `Terminados/Para el celular/` (CRF 20, para mandarlo al teléfono).
-- En el chat: dónde está, duración, qué palabras se corrigieron, caption con hashtags y sugerencia de canción en tendencia al 5–10 %.
+- Caption en `Terminados/Reel - <título> - caption.txt` y en el chat: gancho, desarrollo corto, pregunta para comentar, llamado a guardar/enviar o palabra clave, 5 hashtags. En trading, incluir el aviso de riesgo.
+- En el chat: dónde está, duración, qué palabras se corrigieron y sugerencia de canción en tendencia al 5–10 %.
 - No publicar en Instagram sin que ella lo pida.
 
 ## 9. Mejorar con cada reel
@@ -71,3 +86,4 @@ Cuando Solange corrija algo que valga para los próximos, agregarlo abajo con la
 
 ### Aprendido
 - 2026-12-23: dejar aire entre la línea grande y la dorada del título (ya está en el motor).
+- 2026-12-23: a Solange le encantó la edición de «Me da miedo dejar lo seguro»; es el modelo (sección 0).
