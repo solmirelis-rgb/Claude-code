@@ -54,6 +54,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--oro);margin:0}
 .sale .post{width:100%;max-width:270px;border-radius:14px}
 .sale video{width:100%;max-width:270px;aspect-ratio:9/16;border-radius:14px;background:var(--hondo);display:block}
 .sale .oir{display:grid;gap:10px;max-width:270px}.sale .oir p{margin:0;font-size:15px;color:var(--suave)}
+.sale .oir label{font-weight:400;font-size:15px;margin:0}.sale .oir .carga{display:grid;place-items:center;min-height:44px;border:1px solid #ffffff4d;border-radius:10px;padding:8px 16px;font-weight:600;font-size:16px;cursor:pointer;text-align:center}.sale .oir .carga:focus-within{outline:3px solid var(--oro);outline-offset:2px}.sale .oir input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 .sale .oir a{color:var(--oro);font-weight:600;min-height:44px;display:flex;align-items:center}
 .sale .post.anda i{animation:entra .35s both;animation-delay:calc(var(--n)*.7s)}
 .sale .post.anda i:first-child{animation:none}
@@ -160,7 +161,17 @@ $("no").onclick=()=>cambiar(sel,{estado:docs.get(sel).estado==="descartado"?"bor
 $("colores").append(...COLORES.map(([c,n])=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.title=n;b.setAttribute("aria-label",n);b.style.background=c;b.onclick=()=>cambiar(sel,{giro:c},true);return b}));
 // Por publicar: publicar/<id> = campos del post + {audio, video, cancion, cuando, titulo, estado, nota}
 const sale=new Map(),caja=new Map(),ESTADO={revisar:"Falta tu respuesta",si:"Aprobado para publicar",cambiar:"Pediste un cambio",publicado:"Publicado",error:"No se pudo publicar"};
-let sonando=null;
+let sonando=null;const fines=[];
+const caj0=new Promise(ok=>{try{const q=indexedDB.open("canciones",1);q.onupgradeneeded=()=>q.result.createObjectStore("c");q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+async function leerSon(id){const d=await caj0;if(!d)return null;return new Promise(ok=>{const q=d.transaction("c").objectStore("c").get(id);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}
+async function guardarSon(id,v){const d=await caj0;if(d)try{d.transaction("c","readwrite").objectStore("c").put(v,id)}catch(e){}}
+// Primer momento con sonido de la grabación
+async function inicio(f){
+  try{const x=new (window.AudioContext||window.webkitAudioContext)(),b=await x.decodeAudioData(await f.arrayBuffer()),c=b.getChannelData(0),w=Math.floor(b.sampleRate/50);x.close();
+    for(let i=0;i<c.length;i+=w){let m=0;for(let j=i;j<i+w&&j<c.length;j++)m=Math.max(m,Math.abs(c[j]));if(m>.02)return Math.floor(i/b.sampleRate*10)/10}
+  }catch(e){}
+  return 0
+}
 function parar(){if(!sonando)return;sonando.a.pause();sonando.p.classList.remove("anda");sonando.b.textContent="Ver con música";sonando=null}
 async function decidir(id,p){
   const d={...sale.get(id),...p};sale.set(id,d);publicar();$("aviso").textContent="Guardando…";
@@ -169,13 +180,29 @@ async function decidir(id,p){
 function tarjeta(id){
   const el=document.createElement("article");el.className="sale";
   const mk=(t,x,k)=>{const e=document.createElement(t);if(x)e.textContent=x;if(k)e.className=k;return e};
-  const h=mk("h3"),p=mk("div","","post"),b=mk("button","Ver con música"),est=mk("p","","est"),det=mk("details"),cap=mk("p"),dec=mk("div","","dec"),si=mk("button","Sí, publícalo","ok"),no=mk("button","Quiero un cambio"),caj=mk("div"),vid=mk("video"),oir=mk("div","","oir"),lnk=mk("a","Abrir la canción en Instagram"),ini=mk("button","Ver el video desde el inicio"),lab=mk("label","¿Qué cambio?"),nota=mk("textarea");
+  const h=mk("h3"),p=mk("div","","post"),b=mk("button","Ver con música"),est=mk("p","","est"),det=mk("details"),cap=mk("p"),dec=mk("div","","dec"),si=mk("button","Sí, publícalo","ok"),no=mk("button","Quiero un cambio"),caj=mk("div"),vid=mk("video"),oir=mk("div","","oir"),lnk=mk("a","Abrir la canción en Instagram"),ini=mk("button","Ver con música","ok"),carga=mk("label","Agregar la canción","carga"),arch=mk("input"),aj=mk("label"),ran=mk("input"),dice=mk("p"),lab=mk("label","¿Qué cambio?"),nota=mk("textarea");
   for(const x of [b,si,no])x.type="button";
   nota.id="n-"+id;nota.rows=2;nota.placeholder="Ej.: música más alegre, otra hora…";lab.htmlFor=nota.id;caj.append(lab,nota);
   det.append(mk("summary","Texto del post"),cap);dec.append(si,no);el.append(h,p,vid,oir,b,det,est,dec,caj);
   vid.muted=vid.loop=vid.playsInline=vid.controls=true;vid.preload="metadata";lnk.target="_blank";lnk.rel="noopener";ini.type="button";
-  oir.append(lnk,ini,mk("p","Pon la canción desde el principio y toca el botón a la vez. Este video no trae música: Instagram la agrega al publicar."));
-  ini.onclick=()=>{vid.currentTime=0;vid.play().catch(()=>{})};
+  // La canción queda solo en este dispositivo (IndexedDB); no se sube ni se mezcla con el video
+  const son=new Audio();let desde=0,url="";
+  arch.type="file";arch.accept="audio/*,video/*";arch.id="s-"+id;carga.append(arch);dice.setAttribute("role","status");
+  ran.type="range";ran.min=0;ran.max=30;ran.step=.1;ran.id="r-"+id;aj.htmlFor=ran.id;
+  oir.append(ini,aj,ran,lnk,carga,dice);
+  const fin=()=>{son.pause();vid.pause();vid.controls=true;ini.textContent="Ver con música"};
+  const marca=()=>{aj.textContent="La canción parte en el segundo "+desde.toFixed(1).replace(".",",")+" de tu grabación"};
+  const listo=(f,t)=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);son.src=url;son.preload="auto";desde=t;ran.value=t;marca();for(const x of [ini,aj,ran])x.hidden=false;carga.firstChild.data="Cambiar la canción";dice.textContent="Mueve la barra si la canción parte antes o después."};
+  for(const x of [ini,aj,ran])x.hidden=true;
+  dice.textContent="Graba la pantalla de tu celular mientras suena la canción y agrega aquí esa grabación.";
+  son.onloadedmetadata=()=>{if(isFinite(son.duration)){ran.max=Math.max(1,Math.min(60,son.duration-1));ran.value=desde}};
+  son.onerror=()=>{if(url){fin();dice.textContent="No pude abrir ese archivo. Prueba con otra grabación."}};
+  arch.onchange=async()=>{const f=arch.files[0];if(!f)return;arch.value="";fin();dice.textContent="Preparando la canción…";const t=await inicio(f);listo(f,t);guardarSon(id,{f,t})};
+  ran.oninput=()=>{fin();desde=Number(ran.value);marca()};
+  ran.onchange=()=>leerSon(id).then(x=>x&&guardarSon(id,{f:x.f,t:desde}));
+  vid.onended=fin;
+  ini.onclick=async()=>{if(!son.paused){fin();return}fines.forEach(x=>x());vid.loop=false;vid.controls=false;vid.currentTime=0;son.currentTime=desde;ini.textContent="Detener";try{await Promise.all([son.play(),vid.play()])}catch(e){fin();dice.textContent="No se pudo reproducir. Toca de nuevo."}};
+  fines.push(fin);leerSon(id).then(x=>{if(x)listo(x.f,x.t)});
   const a=new Audio();a.preload="none";a.onended=parar;
   b.onclick=async()=>{const era=sonando?.a===a;parar();if(era)return;sonando={a,p,b};a.currentTime=0;b.textContent="Detener";try{await a.play();p.classList.add("anda")}catch(e){parar();b.textContent="No se pudo reproducir. Toca de nuevo"}};
   si.onclick=()=>decidir(id,{estado:"si"});no.onclick=()=>{decidir(id,{estado:"cambiar"});nota.focus()};
