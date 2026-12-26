@@ -84,3 +84,9 @@ El motor es `post.py`; en la iMac está en `.trabajo.nosync/post/post.py` (si fa
 - Videos duplicados.
 
 Si pide un cambio de estilo que sirva para siempre, anotarlo aquí.
+
+## Publicar y música (aprendido el 25 dic 2026)
+- Metricool (blogId 9269383) programa reels con caption y audio autorizado para terceros; las canciones conocidas suelen estar solo como copias subidas por otros. No usarlas.
+- La música autorizada que se probó (December Lights, Warm Memories, Way To Go) se aceptó solo para probar: **no es música que ella escogería**. No volver a elegirle canciones de biblioteca sin que las escuche y le gusten.
+- Antes de programar: preguntarle qué canciones quiere. Si no están oficiales en Metricool, ofrecer que ella la ponga desde la app de Instagram.
+- El tablero no puede reproducir la música (la grabación de pantalla sale muda).
