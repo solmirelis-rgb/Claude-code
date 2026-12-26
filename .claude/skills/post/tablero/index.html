@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero de posts</title>
+<meta name="claude:search" content="Tablero de borradores para posts verticales de Instagram. Se elige un borrador, se cambia la frase, la foto, el color, el tamaño y la altura del texto viendo el resultado al instante, y se marca como guardado o descartado. Fondo vino con vistas verticales tipo celular y letra crema. También: editor de borradores, vista previa de reels.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charis+SIL&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#5c1020;--hondo:#430a16;--ink:#fff6ea;--suave:#e9c9c4;--oro:#f3cd8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main,.fila{max-width:1160px;margin:auto;padding-inline:20px}
+header{padding-block:24px 12px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:34px;line-height:1.05;margin:0}h2{font-size:24px;line-height:1.1;margin:0 0 14px}
+#aviso{color:var(--suave);font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid #ffffff4d;background:none;border-radius:10px;padding:8px 16px;cursor:pointer;font-weight:600}
+button:hover{background:#ffffff1a}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.fila{display:flex;gap:14px;overflow-x:auto;padding-block:8px 20px;scroll-snap-type:x proximity;scroll-padding-inline:20px}
+.mini{flex:none;width:118px;padding:0;border:0;background:none;text-align:start;scroll-snap-align:start;font-size:14px;line-height:1.3}
+.mini:hover{background:none}
+.mini[aria-pressed=true] .post{outline:4px solid var(--oro);outline-offset:3px}
+.mini.no .post{opacity:.35}.mini span.e{display:block;margin-top:10px}
+.mini.si span.e{color:var(--oro)}
+.nuevo{flex:none;width:118px;aspect-ratio:9/16;border-style:dashed}
+.post{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--hondo) center/cover;container-type:inline-size;display:block}
+.post i{position:absolute;left:-30%;right:-30%;text-align:center;white-space:pre;font-style:normal;font-weight:400;font-family:Charter,"Bitstream Charter","Charis SIL",Georgia,serif;line-height:1.2;letter-spacing:-.022em;word-spacing:-.066em;transform:scaleX(.8);color:#fffecb;text-shadow:0 0 1cqw #000c,0 0 4cqw #000c,0 0 7cqw #000b}
+.mesa{background:var(--hondo)}
+main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:36px;padding-block:28px 32px;align-items:start}
+#grande{border-radius:18px;width:100%}
+form{display:grid;gap:18px}
+label,.et{font-weight:600;display:block;margin-bottom:6px}
+small{color:var(--suave);font-size:14px;font-weight:400}
+input[type=text],textarea{width:100%;background:#ffffff14;border:1px solid #ffffff4d;border-radius:10px;padding:10px 12px;min-height:44px;resize:vertical;display:block}
+input[type=range]{width:100%;height:44px;accent-color:var(--oro);margin:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#fotos{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px}
+#fotos button{flex:none;width:56px;height:100px;padding:0;border:0;border-radius:8px;background:center/cover}
+#fotos button[aria-pressed=true]{outline:3px solid var(--oro)}
+#colores{display:flex;flex-wrap:wrap;gap:10px}
+#colores button{width:44px;padding:0;border:2px solid #ffffff4d;border-radius:50%}
+#colores button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.dec{display:flex;flex-wrap:wrap;gap:12px}
+#si{background:var(--oro);color:#3a0913;border-color:var(--oro);font-weight:700;flex:1 1 220px}#si:hover{background:#ffdfa8}
+#no{flex:1 1 140px}
+#largo{color:var(--oro);margin:6px 0 0}
+.listos{padding-block:28px 48px}.listos h2{max-width:1160px;margin-inline:auto;padding-inline:20px}
+.listos .mini{cursor:default;width:150px}
+.pub{max-width:1160px;margin:auto;padding:8px 20px 28px}
+.pub>p{margin:0 0 16px;color:var(--suave);max-width:62ch}
+#pub{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px 24px}
+.sale{display:grid;gap:12px;align-content:start}
+.sale h3{margin:0;font-size:19px;line-height:1.25}.sale h3 small{display:block;font-size:15px}
+.sale .post{width:100%;max-width:270px;border-radius:14px}
+.sale video{width:100%;max-width:270px;aspect-ratio:9/16;border-radius:14px;background:var(--hondo);display:block}
+.sale .oir{display:grid;gap:10px;max-width:270px}.sale .oir p{margin:0;font-size:15px;color:var(--suave)}
+.sale .oir label{font-weight:400;font-size:15px;margin:0}.sale .oir .carga{display:grid;place-items:center;min-height:44px;border:1px solid #ffffff4d;border-radius:10px;padding:8px 16px;font-weight:600;font-size:16px;cursor:pointer;text-align:center}.sale .oir .carga:focus-within{outline:3px solid var(--oro);outline-offset:2px}.sale .oir input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.sale .oir a{color:var(--oro);font-weight:600;min-height:44px;display:flex;align-items:center}
+.sale .post.anda i{animation:entra .35s both;animation-delay:calc(var(--n)*.7s)}
+.sale .post.anda i:first-child{animation:none}
+@keyframes entra{from{opacity:0}}
+.sale details p{white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}
+.sale summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.sale .est{color:var(--oro);font-weight:600;margin:0}
+.ok{background:var(--oro);color:#3a0913;border-color:var(--oro);font-weight:700}.ok:hover{background:#ffdfa8}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.sale .post.anda i{animation:none}}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:22px}#grande{max-width:300px;margin:auto}h1{font-size:32px}}
+</style></head><body>
+<header><h1>Tablero de posts</h1><div id="aviso" role="status">Abriendo tus borradores…</div></header>
+<section class="pub" id="zona" hidden><h2>Por publicar</h2><p>Revisa la imagen, el texto, la hora y la música de cada uno. Nada sale en Instagram hasta que toques “Sí, publícalo” y le escribas “listo” a Claude.</p><div id="pub"></div></section>
+<div class="fila" id="tira" aria-label="Borradores"></div>
+<div class="mesa"><main id="mesa" hidden>
+<div class="post" id="grande"></div>
+<form id="f">
+<div class="dec"><button type="button" id="si">Me gustó, guárdalo</button><button type="button" id="no">No me gusta</button></div>
+<div><label for="intro">Línea chica de arriba</label><input type="text" id="intro" autocomplete="off"></div>
+<div><label for="frase">Frase grande <small>(cada renglón es una línea)</small></label><textarea id="frase" rows="3"></textarea><p id="largo" hidden>Una línea quedó muy larga: pásala a otro renglón.</p></div>
+<div><div class="et">Foto o clip</div><div id="fotos"></div></div>
+<div><div class="et">Color de la última línea</div><div id="colores"></div></div>
+<div class="dos"><div><label for="y">Subir o bajar el texto</label><input type="range" id="y" min="80" max="1500" step="10"></div>
+<div><label for="tam">Tamaño</label><input type="range" id="tam" min="70" max="125" step="1"></div></div>
+<div><label for="caption">Texto del post</label><textarea id="caption" rows="7"></textarea></div>
+<div><label for="nota">Nota para Claude</label><textarea id="nota" rows="2" placeholder="Ej.: hazla más divertida, usa otra foto…"></textarea></div>
+</form></main></div>
+<section class="listos"><h2>Aprobados, con video listo</h2><div class="fila" id="listos"></div></section>
+<script>{
+const $=i=>document.getElementById(i),FOTOS=[["turno","Uniforme azul"],["pasillo","Aeropuerto, clip"],["banca","Banca y letreros"],["evento","Evento"],["paris","París"],["pasaporte","Pasaporte"],["jardin","Jardín"],["traje","Traje claro"],["palacio","Palacio amarillo"],["chocolate","Chocolate, clip"],["sintoma","Hospital"],["sendero","Sendero, clip"],["maleta","Maleta, clip"],["balcon","Balcón, clip"],["trono","Trono"]];
+const NOM=new Set(FOTOS.map(f=>f[0]));
+const COLORES=[["#ffd65c","Dorado"],["#8fdcff","Celeste"],["#ffb3b8","Rosado"],["#b9f0a8","Verde claro"],["#ffb066","Durazno"],["#fffecb","Crema"],["#ffffff","Blanco"]];
+const color=(c,o)=>/^#[0-9a-f]{6}$/i.test(c)?c:o;
+const LISTOS=[["Post 5","sintoma",1210,"Como médica te digo que..","“Me da miedo” no es\nun diagnóstico.\nEs un síntoma."],["Post 6","sendero",1000,"Hace un año decía..","“Cuando se me quite\nel miedo, empiezo”.\nEmpecé con miedo."],["Post 7","maleta",1120,"Este año aprendí que..","El miedo no se\nqueda en casa.\nViaja contigo."],["Post 8","balcon",930,"Este año aprendí que..","Descansar no es\nperder el tiempo.\nEs parte del plan."],["Post 9","trono",1170,"Nota para el 2027..","No pidas permiso\npara la vida que\nya elegiste."]];
+const CAMPOS=["intro","frase","y","tam","caption","nota"];
+const docs=new Map(),pend={},corriendo={};let db=null,sel=null;
+// Mismas medidas que el video final: lienzo de 1080 x 1920
+function pintar(el,d){
+  const e=(Number(d.tam)||100)/100,y=Number(d.y)||1100,ls=[[d.intro,68,0],...String(d.frase||"").split("\n").map((t,i)=>[t,110,76+i*97])];
+  el.style.backgroundImage=NOM.has(d.foto)?`url(${d.foto}.webp)`:"none";
+  el.replaceChildren(...ls.map(([t,a,dy],n)=>{const i=document.createElement("i");i.style.color=n>1&&n===ls.length-1?color(d.giro,"#fffecb"):color(d.base,"#fffecb");i.textContent=t||"";i.style.fontSize=a*e/10.8+"cqw";i.style.top=(y+dy*e)/19.2+"%";return i}));
+}
+function medir(){
+  const w=$("grande").clientWidth;let mal=false;
+  for(const i of $("grande").children){const r=document.createRange();r.selectNodeContents(i);if(r.getBoundingClientRect().width>w*840/1080)mal=true}
+  $("largo").hidden=!mal;
+}
+function mini(tag,d,txt){const b=document.createElement(tag);b.className="mini";const p=document.createElement("span");p.className="post";const s=document.createElement("span");s.className="e";b.append(p,s);if(d)pintar(p,d);s.textContent=txt||"";return b}
+const orden=()=>[...docs].filter(x=>x[1].estado!=="listo").sort((a,b)=>(a[1].orden||0)-(b[1].orden||0));
+const cual={borrador:"Borrador",guardado:"Guardado",descartado:"No me gusta"};
+function listos(){
+  const l=[...docs].filter(x=>x[1].estado==="listo").sort((a,b)=>(a[1].orden||0)-(b[1].orden||0));
+  $("listos").replaceChildren(...LISTOS.map(([n,foto,y,intro,frase])=>mini("div",{foto,y,intro,frase},n)),...l.map(([,d])=>mini("div",d,d.titulo||"Listo")));
+}
+function verFotos(){
+  const hay=new Set([...$("fotos").children].map(b=>b.dataset.f));
+  for(const [f,n] of FOTOS)if(!hay.has(f)){const b=document.createElement("button");b.type="button";b.dataset.f=f;b.title=n;b.setAttribute("aria-label",n);b.style.backgroundImage=`url(${f}.webp)`;b.onclick=()=>cambiar(sel,{foto:f},true);$("fotos").append(b)}
+}
+function tira(){
+  const t=$("tira"),viejos=new Map([...t.querySelectorAll("[data-id]")].map(b=>[b.dataset.id,b]));
+  let prev=null;
+  for(const [id,d] of orden()){
+    let b=viejos.get(id);viejos.delete(id);
+    if(!b){b=mini("button");b.type="button";b.dataset.id=id;b.onclick=()=>elegir(id)}
+    const lug=prev?prev.nextSibling:t.firstChild;if(lug!==b)t.insertBefore(b,lug);prev=b;
+    pintar(b.firstChild,d);b.lastChild.textContent=cual[d.estado]||"Borrador";
+    b.classList.toggle("si",d.estado==="guardado");b.classList.toggle("no",d.estado==="descartado");
+    b.setAttribute("aria-pressed",id===sel);
+  }
+  for(const b of viejos.values())b.remove();
+  if(!$("nuevo")){const n=document.createElement("button");n.id="nuevo";n.type="button";n.className="nuevo";n.textContent="Nuevo borrador";n.onclick=nuevo;t.append(n)}
+}
+function mesa(todo){
+  const d=docs.get(sel);$("mesa").hidden=!d;if(!d)return;
+  pintar($("grande"),d);medir();
+  for(const c of CAMPOS){const e=$(c),v=String(d[c]??(c==="tam"?100:c==="y"?1100:""));if((todo||e!==document.activeElement)&&e.value!==v)e.value=v}
+  for(const b of $("fotos").children)b.setAttribute("aria-pressed",b.dataset.f===d.foto);
+  for(const b of $("colores").children)b.setAttribute("aria-pressed",b.dataset.c===color(d.giro,"#fffecb"));
+  $("si").textContent=d.estado==="guardado"?"Guardado. Volver a borrador":"Me gustó, guárdalo";
+  $("no").textContent=d.estado==="descartado"?"Recuperar":"No me gusta";
+}
+function elegir(id){sel=id;tira();mesa(true)}
+function cambiar(id,p,ya){const d=docs.get(id);if(!d)return;docs.set(id,{...d,...p});pend[id]={...pend[id],...p};tira();if(id===sel)mesa();$("aviso").textContent="Guardando…";clearTimeout(cambiar[id]);cambiar[id]=setTimeout(()=>subir(id),ya?0:600)}
+async function subir(id){
+  if(!db||corriendo[id]||!pend[id])return;
+  const p=pend[id];delete pend[id];corriendo[id]=p;let bien=true;
+  try{await db.doc("drafts/"+id).set({...docs.get(id)})}catch(e){bien=false;pend[id]={...p,...pend[id]}}
+  delete corriendo[id];
+  if(!bien){$("aviso").textContent="No se pudo guardar. Reintentando…";setTimeout(()=>subir(id),4000)}
+  else if(pend[id])subir(id);
+  else if(!Object.keys(pend).length)$("aviso").textContent="Todo guardado";
+}
+function nuevo(){
+  if(!db)return;
+  const id="b"+Date.now().toString(36),o=Math.max(0,...[...docs.values()].map(d=>d.orden||0))+1;
+  docs.set(id,{orden:o,foto:"jardin",intro:"Este año aprendí que..",frase:"Escribe aquí\ntu frase.",y:1150,tam:100,base:"#ffffff",giro:"#ffd65c",caption:"",nota:"",estado:"borrador"});
+  sel=id;cambiar(id,{estado:"borrador"},true);mesa(true);$("frase").focus();$("frase").select();
+}
+for(const c of CAMPOS)$(c).addEventListener("input",e=>cambiar(sel,{[c]:c==="y"||c==="tam"?Number(e.target.value):e.target.value}));
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("si").onclick=()=>cambiar(sel,{estado:docs.get(sel).estado==="guardado"?"borrador":"guardado"},true);
+$("no").onclick=()=>cambiar(sel,{estado:docs.get(sel).estado==="descartado"?"borrador":"descartado"},true);
+$("colores").append(...COLORES.map(([c,n])=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.title=n;b.setAttribute("aria-label",n);b.style.background=c;b.onclick=()=>cambiar(sel,{giro:c},true);return b}));
+// Por publicar: publicar/<id> = campos del post + {audio, video, cancion, cuando, titulo, estado, nota}
+const sale=new Map(),caja=new Map(),ESTADO={revisar:"Falta tu respuesta",si:"Aprobado para publicar",cambiar:"Pediste un cambio",publicado:"Publicado",error:"No se pudo publicar"};
+let sonando=null;const fines=[];
+const caj0=new Promise(ok=>{try{const q=indexedDB.open("canciones",1);q.onupgradeneeded=()=>q.result.createObjectStore("c");q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+async function leerSon(id){const d=await caj0;if(!d)return null;return new Promise(ok=>{const q=d.transaction("c").objectStore("c").get(id);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}
+async function guardarSon(id,v){const d=await caj0;if(d)try{d.transaction("c","readwrite").objectStore("c").put(v,id)}catch(e){}}
+// Primer momento con sonido de la grabación
+async function inicio(f){
+  try{const x=new (window.AudioContext||window.webkitAudioContext)(),b=await x.decodeAudioData(await f.arrayBuffer()),c=b.getChannelData(0),w=Math.floor(b.sampleRate/50);x.close();
+    for(let i=0;i<c.length;i+=w){let m=0;for(let j=i;j<i+w&&j<c.length;j++)m=Math.max(m,Math.abs(c[j]));if(m>.02)return Math.floor(i/b.sampleRate*10)/10}
+  }catch(e){}
+  return 0
+}
+function parar(){if(!sonando)return;sonando.a.pause();sonando.p.classList.remove("anda");sonando.b.textContent="Ver con música";sonando=null}
+async function decidir(id,p){
+  const d={...sale.get(id),...p};sale.set(id,d);publicar();$("aviso").textContent="Guardando…";
+  try{await db.doc("publicar/"+id).set(d);$("aviso").textContent="Todo guardado"}catch(e){$("aviso").textContent="No se pudo guardar. Tócalo otra vez."}
+}
+function tarjeta(id){
+  const el=document.createElement("article");el.className="sale";
+  const mk=(t,x,k)=>{const e=document.createElement(t);if(x)e.textContent=x;if(k)e.className=k;return e};
+  const h=mk("h3"),p=mk("div","","post"),b=mk("button","Ver con música"),est=mk("p","","est"),det=mk("details"),cap=mk("p"),dec=mk("div","","dec"),si=mk("button","Sí, publícalo","ok"),no=mk("button","Quiero un cambio"),caj=mk("div"),vid=mk("video"),oir=mk("div","","oir"),lnk=mk("a","Abrir la canción en Instagram"),ini=mk("button","Ver con música","ok"),carga=mk("label","Agregar la canción","carga"),arch=mk("input"),aj=mk("label"),ran=mk("input"),dice=mk("p"),lab=mk("label","¿Qué cambio?"),nota=mk("textarea");
+  for(const x of [b,si,no])x.type="button";
+  nota.id="n-"+id;nota.rows=2;nota.placeholder="Ej.: música más alegre, otra hora…";lab.htmlFor=nota.id;caj.append(lab,nota);
+  det.append(mk("summary","Texto del post"),cap);dec.append(si,no);el.append(h,p,vid,oir,b,det,est,dec,caj);
+  vid.muted=vid.loop=vid.playsInline=vid.controls=true;vid.preload="metadata";lnk.target="_blank";lnk.rel="noopener";ini.type="button";
+  // La canción queda solo en este dispositivo (IndexedDB); no se sube ni se mezcla con el video
+  const son=new Audio();let desde=0,url="";
+  arch.type="file";arch.accept="audio/*,video/*";arch.id="s-"+id;carga.append(arch);dice.setAttribute("role","status");
+  ran.type="range";ran.min=0;ran.max=30;ran.step=.1;ran.id="r-"+id;aj.htmlFor=ran.id;
+  oir.append(ini,aj,ran,lnk,carga,dice);
+  const fin=()=>{son.pause();vid.pause();vid.controls=true;ini.textContent="Ver con música"};
+  const marca=()=>{aj.textContent="La canción parte en el segundo "+desde.toFixed(1).replace(".",",")+" de tu grabación"};
+  const listo=(f,t)=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);son.src=url;son.preload="auto";desde=t;ran.value=t;marca();for(const x of [ini,aj,ran])x.hidden=false;carga.firstChild.data="Cambiar la canción";dice.textContent="Mueve la barra si la canción parte antes o después."};
+  for(const x of [ini,aj,ran])x.hidden=true;
+  dice.textContent="Graba la pantalla de tu celular mientras suena la canción y agrega aquí esa grabación.";
+  son.onloadedmetadata=()=>{if(isFinite(son.duration)){ran.max=Math.max(1,Math.min(60,son.duration-1));ran.value=desde}};
+  son.onerror=()=>{if(url){fin();dice.textContent="No pude abrir ese archivo. Prueba con otra grabación."}};
+  arch.onchange=async()=>{const f=arch.files[0];if(!f)return;arch.value="";fin();dice.textContent="Preparando la canción…";const t=await inicio(f);listo(f,t);guardarSon(id,{f,t})};
+  ran.oninput=()=>{fin();desde=Number(ran.value);marca()};
+  ran.onchange=()=>leerSon(id).then(x=>x&&guardarSon(id,{f:x.f,t:desde}));
+  vid.onended=fin;
+  ini.onclick=async()=>{if(!son.paused){fin();return}fines.forEach(x=>x());vid.loop=false;vid.controls=false;vid.currentTime=0;son.currentTime=desde;ini.textContent="Detener";try{await Promise.all([son.play(),vid.play()])}catch(e){fin();dice.textContent="No se pudo reproducir. Toca de nuevo."}};
+  fines.push(fin);leerSon(id).then(x=>{if(x)listo(x.f,x.t)});
+  const a=new Audio();a.preload="none";a.onended=parar;
+  b.onclick=async()=>{const era=sonando?.a===a;parar();if(era)return;sonando={a,p,b};a.currentTime=0;b.textContent="Detener";try{await a.play();p.classList.add("anda")}catch(e){parar();b.textContent="No se pudo reproducir. Toca de nuevo"}};
+  si.onclick=()=>decidir(id,{estado:"si"});no.onclick=()=>{decidir(id,{estado:"cambiar"});nota.focus()};
+  nota.onchange=()=>decidir(id,{nota:nota.value,estado:"cambiar"});
+  return {el,h,p,vid,oir,lnk,a,est,cap,dec,si,no,caj,nota,b}
+}
+function publicar(){
+  const l=[...sale].sort((x,y)=>(x[1].orden||0)-(y[1].orden||0));
+  $("zona").hidden=!l.length;
+  for(const [id,k] of caja)if(!sale.has(id)){k.el.remove();caja.delete(id)}
+  for(const [id,d] of l){
+    let k=caja.get(id);if(!k){k=tarjeta(id);caja.set(id,k);$("pub").append(k.el)}
+    k.h.replaceChildren(String(d.titulo||"Reel"),Object.assign(document.createElement("small"),{textContent:d.cuando||""}),Object.assign(document.createElement("small"),{textContent:d.musica?"Música: "+d.musica:""}));
+    const firma=JSON.stringify([d.foto,d.intro,d.frase,d.y,d.tam,d.base,d.giro]);
+    if(k.firma!==firma){k.firma=firma;pintar(k.p,d);[...k.p.children].forEach((i,n)=>i.style.setProperty("--n",n))}
+    const au=/^[a-z0-9_-]+\.mp3$/i.test(d.audio)?d.audio:"";if(k.au!==au){k.au=au;k.a.src=au}k.b.hidden=!au;
+    const vi=/^[a-z0-9_-]+\.mp4$/i.test(d.video)?d.video:"";if(k.vi!==vi){k.vi=vi;if(vi)k.vid.src=vi;else k.vid.removeAttribute("src")}k.vid.hidden=k.oir.hidden=!vi;k.p.hidden=!!vi;
+    const ln=/^https:\/\/www\.instagram\.com\//.test(d.cancion)?d.cancion:"";k.lnk.hidden=!ln;if(ln)k.lnk.href=ln;
+    k.cap.textContent=d.caption||"";k.est.textContent=ESTADO[d.estado]||ESTADO.revisar;
+    const fin=d.estado==="publicado";k.dec.hidden=fin;k.caj.hidden=d.estado!=="cambiar";
+    k.si.hidden=d.estado==="si";
+    if(document.activeElement!==k.nota)k.nota.value=d.nota||"";
+  }
+}
+verFotos();listos();
+new ResizeObserver(()=>medir()).observe($("grande"));document.fonts?.ready.then(medir);
+async function abrir(prev){
+  sel=prev?.sel||null;
+  const lento=setTimeout(()=>{$("aviso").textContent="Está tardando. Revisa tu conexión y que tengas la sesión iniciada."},10000);
+  db=await window.claude?.use?.("db");
+  if(!db){clearTimeout(lento);$("aviso").textContent="No pude abrir los borradores. Entra con tu cuenta de Claude y vuelve a abrir el tablero.";return}
+  let primera=true;
+  // Fotos agregadas después: fotos/<id> = {nombre}, con su <id>.webp junto a la página
+  db.collection("fotos").onSnapshot(s=>{for(const x of s.docs)if(!NOM.has(x.id)&&/^[a-z0-9_-]+$/i.test(x.id)){NOM.add(x.id);FOTOS.push([x.id,String(x.data().nombre||"Foto")])}verFotos();tira();mesa();listos()},()=>{});
+  db.collection("publicar").onSnapshot(s=>{sale.clear();for(const x of s.docs)sale.set(x.id,x.data());publicar()},()=>{});
+  db.collection("drafts").onSnapshot(s=>{
+    clearTimeout(lento);
+    const vivos=new Set(s.docs.map(x=>x.id));
+    for(const x of s.docs)docs.set(x.id,{...x.data(),...corriendo[x.id],...pend[x.id]});
+    for(const id of [...docs.keys()])if(!vivos.has(id)&&!pend[id]&&!corriendo[id])docs.delete(id);
+    if(primera&&prev?.pend)for(const [id,p] of Object.entries(prev.pend))if(docs.has(id))cambiar(id,p,true);
+    if(!docs.has(sel)||docs.get(sel).estado==="listo")sel=(orden().find(x=>x[1].estado==="borrador")||orden()[0]||[null])[0];
+    tira();mesa(primera);listos();
+    if(primera&&!Object.keys(pend).length)$("aviso").textContent=orden().length?"Toca un borrador para cambiarlo":"Aún no hay borradores. Crea uno nuevo.";
+    primera=false;
+  },()=>{clearTimeout(lento);$("aviso").textContent="No pude leer los borradores. Vuelve a abrir el tablero."});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,pend:{...corriendo,...pend}}));
+if(hot?.ready)hot.ready(abrir);else abrir(hot?.data);
+}</script></body></html>
