@@ -46,10 +46,25 @@ input[type=range]{width:100%;height:44px;accent-color:var(--oro);margin:0}
 #largo{color:var(--oro);margin:6px 0 0}
 .listos{padding-block:28px 48px}.listos h2{max-width:1160px;margin-inline:auto;padding-inline:20px}
 .listos .mini{cursor:default;width:150px}
+.pub{max-width:1160px;margin:auto;padding:8px 20px 28px}
+.pub>p{margin:0 0 16px;color:var(--suave);max-width:62ch}
+#pub{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px 24px}
+.sale{display:grid;gap:12px;align-content:start}
+.sale h3{margin:0;font-size:19px;line-height:1.25}.sale h3 small{display:block;font-size:15px}
+.sale .post{width:100%;max-width:270px;border-radius:14px}
+.sale .post.anda i{animation:entra .35s both;animation-delay:calc(var(--n)*.7s)}
+.sale .post.anda i:first-child{animation:none}
+@keyframes entra{from{opacity:0}}
+.sale details p{white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere}
+.sale summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.sale .est{color:var(--oro);font-weight:600;margin:0}
+.ok{background:var(--oro);color:#3a0913;border-color:var(--oro);font-weight:700}.ok:hover{background:#ffdfa8}
 [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.sale .post.anda i{animation:none}}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:22px}#grande{max-width:300px;margin:auto}h1{font-size:32px}}
 </style></head><body>
 <header><h1>Tablero de posts</h1><div id="aviso" role="status">Abriendo tus borradores…</div></header>
+<section class="pub" id="zona" hidden><h2>Por publicar</h2><p>Revisa la imagen, el texto, la hora y la música de cada uno. Nada sale en Instagram hasta que toques “Sí, publícalo” y le escribas “listo” a Claude.</p><div id="pub"></div></section>
 <div class="fila" id="tira" aria-label="Borradores"></div>
 <div class="mesa"><main id="mesa" hidden>
 <div class="post" id="grande"></div>
@@ -140,6 +155,43 @@ $("f").addEventListener("submit",e=>e.preventDefault());
 $("si").onclick=()=>cambiar(sel,{estado:docs.get(sel).estado==="guardado"?"borrador":"guardado"},true);
 $("no").onclick=()=>cambiar(sel,{estado:docs.get(sel).estado==="descartado"?"borrador":"descartado"},true);
 $("colores").append(...COLORES.map(([c,n])=>{const b=document.createElement("button");b.type="button";b.dataset.c=c;b.title=n;b.setAttribute("aria-label",n);b.style.background=c;b.onclick=()=>cambiar(sel,{giro:c},true);return b}));
+// Por publicar: publicar/<id> = campos del post + {audio, cuando, titulo, estado, nota}
+const sale=new Map(),caja=new Map(),ESTADO={revisar:"Falta tu respuesta",si:"Aprobado para publicar",cambiar:"Pediste un cambio",publicado:"Publicado",error:"No se pudo publicar"};
+let sonando=null;
+function parar(){if(!sonando)return;sonando.a.pause();sonando.p.classList.remove("anda");sonando.b.textContent="Ver con música";sonando=null}
+async function decidir(id,p){
+  const d={...sale.get(id),...p};sale.set(id,d);publicar();$("aviso").textContent="Guardando…";
+  try{await db.doc("publicar/"+id).set(d);$("aviso").textContent="Todo guardado"}catch(e){$("aviso").textContent="No se pudo guardar. Tócalo otra vez."}
+}
+function tarjeta(id){
+  const el=document.createElement("article");el.className="sale";
+  const mk=(t,x,k)=>{const e=document.createElement(t);if(x)e.textContent=x;if(k)e.className=k;return e};
+  const h=mk("h3"),p=mk("div","","post"),b=mk("button","Ver con música"),est=mk("p","","est"),det=mk("details"),cap=mk("p"),dec=mk("div","","dec"),si=mk("button","Sí, publícalo","ok"),no=mk("button","Quiero un cambio"),caj=mk("div"),lab=mk("label","¿Qué cambio?"),nota=mk("textarea");
+  for(const x of [b,si,no])x.type="button";
+  nota.id="n-"+id;nota.rows=2;nota.placeholder="Ej.: música más alegre, otra hora…";lab.htmlFor=nota.id;caj.append(lab,nota);
+  det.append(mk("summary","Texto del post"),cap);dec.append(si,no);el.append(h,p,b,det,est,dec,caj);
+  const a=new Audio();a.preload="none";a.onended=parar;
+  b.onclick=async()=>{const era=sonando?.a===a;parar();if(era)return;sonando={a,p,b};a.currentTime=0;b.textContent="Detener";try{await a.play();p.classList.add("anda")}catch(e){parar();b.textContent="No se pudo reproducir. Toca de nuevo"}};
+  si.onclick=()=>decidir(id,{estado:"si"});no.onclick=()=>{decidir(id,{estado:"cambiar"});nota.focus()};
+  nota.onchange=()=>decidir(id,{nota:nota.value,estado:"cambiar"});
+  return {el,h,p,a,est,cap,dec,si,no,caj,nota,b}
+}
+function publicar(){
+  const l=[...sale].sort((x,y)=>(x[1].orden||0)-(y[1].orden||0));
+  $("zona").hidden=!l.length;
+  for(const [id,k] of caja)if(!sale.has(id)){k.el.remove();caja.delete(id)}
+  for(const [id,d] of l){
+    let k=caja.get(id);if(!k){k=tarjeta(id);caja.set(id,k);$("pub").append(k.el)}
+    k.h.replaceChildren(String(d.titulo||"Reel"),Object.assign(document.createElement("small"),{textContent:d.cuando||""}),Object.assign(document.createElement("small"),{textContent:d.musica?"Música: "+d.musica:""}));
+    const firma=JSON.stringify([d.foto,d.intro,d.frase,d.y,d.tam,d.base,d.giro]);
+    if(k.firma!==firma){k.firma=firma;pintar(k.p,d);[...k.p.children].forEach((i,n)=>i.style.setProperty("--n",n))}
+    const au=/^[a-z0-9_-]+\.mp3$/i.test(d.audio)?d.audio:"";if(k.au!==au){k.au=au;k.a.src=au}k.b.hidden=!au;
+    k.cap.textContent=d.caption||"";k.est.textContent=ESTADO[d.estado]||ESTADO.revisar;
+    const fin=d.estado==="publicado";k.dec.hidden=fin;k.caj.hidden=d.estado!=="cambiar";
+    k.si.hidden=d.estado==="si";
+    if(document.activeElement!==k.nota)k.nota.value=d.nota||"";
+  }
+}
 verFotos();listos();
 new ResizeObserver(()=>medir()).observe($("grande"));document.fonts?.ready.then(medir);
 async function abrir(prev){
@@ -150,6 +202,7 @@ async function abrir(prev){
   let primera=true;
   // Fotos agregadas después: fotos/<id> = {nombre}, con su <id>.webp junto a la página
   db.collection("fotos").onSnapshot(s=>{for(const x of s.docs)if(!NOM.has(x.id)&&/^[a-z0-9_-]+$/i.test(x.id)){NOM.add(x.id);FOTOS.push([x.id,String(x.data().nombre||"Foto")])}verFotos();tira();mesa();listos()},()=>{});
+  db.collection("publicar").onSnapshot(s=>{sale.clear();for(const x of s.docs)sale.set(x.id,x.data());publicar()},()=>{});
   db.collection("drafts").onSnapshot(s=>{
     clearTimeout(lento);
     const vivos=new Set(s.docs.map(x=>x.id));
