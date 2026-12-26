@@ -90,3 +90,4 @@ Si pide un cambio de estilo que sirva para siempre, anotarlo aquí.
 - La música autorizada que se probó (December Lights, Warm Memories, Way To Go) se aceptó solo para probar: **no es música que ella escogería**. No volver a elegirle canciones de biblioteca sin que las escuche y le gusten.
 - Antes de programar: preguntarle qué canciones quiere. Si no están oficiales en Metricool, ofrecer que ella la ponga desde la app de Instagram.
 - El tablero no puede reproducir la música (la grabación de pantalla sale muda).
+- **Su forma preferida:** ella pone la música en la app **Edits** (ahí están las canciones que usa) y publica desde ahí. Claude prepara video (sin música), caption, tablero y orden; no programar con música de biblioteca salvo que lo pida.
